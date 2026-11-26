@@ -36,3 +36,26 @@ for arch in win32 win64; do
     rm -rf "$stage"
     echo "  $zipname ($(stat -c %s "$zipname") bytes)"
 done
+
+# BBS upload archive: 8.3 names, FILE_ID.DIZ, ASCII docs (CR/LF), both builds
+VER83=$(echo "$VERSION" | awk -F. '{print $1 $2}')
+bbszip="release/LWTAIL$VER83.ZIP"
+stage=$(mktemp -d)
+mkdir -p "$stage/WIN32" "$stage/WIN64"
+for f in LWTAIL.DOC FILE_ID.DIZ; do tr -d '\r' < "bbs/$f" | sed 's/$/\r/' > "$stage/$f"; done
+for arch in win32 win64; do
+    A=$(echo $arch | tr a-z A-Z)
+    for p in tail more less; do cp bin/$arch/$p.exe "$stage/$A/$(echo $p | tr a-z A-Z).EXE"; done
+done
+printf '%s\r\n' "=============================================" \
+    "  TAIL, MORE & LESS for Windows  v$VERSION" \
+    "  (C)opyright 2026 by Robert Wolfe &" "  Lone Wolfe Software." \
+    "  Program Written by Robert Wolfe" "  <rwolfe@twc.com>" \
+    "  Support BBS - <http://brinkbbs.org>" \
+    "=============================================" > "$stage/comment.txt"
+rm -f "$bbszip"
+(cd "$stage" && zip -9 -X -q -D "$OLDPWD/$bbszip" FILE_ID.DIZ LWTAIL.DOC \
+    WIN32/TAIL.EXE WIN32/MORE.EXE WIN32/LESS.EXE WIN64/TAIL.EXE WIN64/MORE.EXE WIN64/LESS.EXE)
+zip -z "$bbszip" < "$stage/comment.txt" > /dev/null
+rm -rf "$stage"
+echo "  $bbszip ($(stat -c %s "$bbszip") bytes)  <- BBS upload"

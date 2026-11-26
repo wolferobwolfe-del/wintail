@@ -1,0 +1,387 @@
+===============================================================================
+
+            T A I L ,   M O R E   &   L E S S   F O R   W I N D O W S
+
+                     Version 1.0.0  (build 1)  -  11/26/2026
+
+           (C)opyright 2026 by Robert Wolfe & Lone Wolfe Software.
+              Program Written by Robert Wolfe <rwolfe@twc.com>
+                    Support BBS - <http://brinkbbs.org>
+
+===============================================================================
+
+
+TABLE OF CONTENTS
+-----------------
+
+   1. Introduction
+   2. What's in the archive
+   3. System requirements
+   4. Installation
+   5. TAIL - output the last part of files / follow logs
+   6. MORE - page through text one screen at a time
+   7. LESS - full-screen pager
+   8. Text, character sets and colors
+   9. Exit codes
+  10. Version information
+  11. Support
+
+
+1. INTRODUCTION
+---------------
+
+This package contains native Windows console ports of three classic Unix
+tools:
+
+   TAIL   Shows the end of a file, and can keep "following" it as it grows.
+          Built as a log streamer: it survives log rotation, and can filter,
+          highlight and time-stamp lines as they arrive.
+
+   MORE   A simple pager that shows text one screen at a time.
+
+   LESS   A full-screen pager that moves both forward and backward, with
+          regular-expression searching, line filters and a follow mode.
+
+All three are written in C++ against the Win32 API. Each program is a
+single self-contained .EXE with no extra DLLs or runtimes to install.
+
+
+2. WHAT'S IN THE ARCHIVE
+------------------------
+
+   FILE_ID.DIZ        BBS file description
+   LWTAIL.DOC         This documentation
+   WIN32\TAIL.EXE     tail, 32-bit (runs on 32- and 64-bit Windows)
+   WIN32\MORE.EXE     more, 32-bit
+   WIN32\LESS.EXE     less, 32-bit
+   WIN64\TAIL.EXE     tail, 64-bit (64-bit Windows only)
+   WIN64\MORE.EXE     more, 64-bit
+   WIN64\LESS.EXE     less, 64-bit
+
+
+3. SYSTEM REQUIREMENTS
+----------------------
+
+   - Windows 7 or later. 32-bit builds run on 32- or 64-bit Windows;
+     64-bit builds need 64-bit Windows.
+   - LESS needs ANSI escape sequence support in the console, which means
+     Windows 10 or later, or Windows Terminal.
+   - TAIL and MORE also work on older consoles. MORE shows plain text
+     there (no reverse-video prompt, no colors).
+
+
+4. INSTALLATION
+---------------
+
+Pick the WIN32 or WIN64 set and copy the three .EXE files into a folder on
+your PATH, for example C:\UTILS. To add that folder to the PATH for the
+current user from a command prompt:
+
+   setx PATH "%PATH%;C:\UTILS"
+
+Then open a new console window.
+
+NOTE ON MORE: Windows already ships a MORE.COM in C:\Windows\System32.
+Within a single folder Windows runs .COM before .EXE, but a folder that
+comes earlier on the PATH wins. Put this MORE.EXE in a folder ahead of
+System32 on your PATH, or type MORE.EXE to be sure you get this one.
+
+Nothing is written to the registry. To uninstall, delete the files.
+
+
+5. TAIL - OUTPUT THE LAST PART OF FILES / FOLLOW LOGS
+-----------------------------------------------------
+
+Usage:   tail [OPTION]... [FILE]...
+
+Prints the last 10 lines of each FILE. With more than one FILE, each is
+preceded by a header like  ==> name <==  . With no FILE, or when FILE is
+"-", tail reads standard input. The wildcards * and ? are expanded by tail
+itself, so  tail -f C:\LOGS\*.LOG  works from CMD.EXE.
+
+Standard options:
+
+  -n, --lines=[+]NUM     Output the last NUM lines instead of 10.
+                         With +NUM, start at line NUM instead.
+  -c, --bytes=[+]NUM     Output the last NUM bytes.
+                         With +NUM, start at byte NUM instead.
+  -f, --follow[=name|descriptor]
+                         Keep running and print new data as the file grows.
+                         Plain -f follows the open file (descriptor).
+  -F                     Same as --follow=name --retry. Follows the file
+                         by NAME, so tail keeps going when a log is
+                         rotated (renamed or deleted, then recreated) or
+                         truncated. This is the one to use for most logs.
+      --retry            Keep trying to open a file that is missing or
+                         cannot be read yet.
+  -s, --sleep-interval=N Check for changes every N seconds (default 1.0).
+                         Directory change notifications usually wake tail
+                         sooner than that.
+      --pid=PID          With -f, exit when process PID ends.
+  -q, --quiet, --silent  Never print file name headers.
+  -v, --verbose          Always print file name headers.
+  -z, --zero-terminated  Lines end with NUL instead of newline.
+      --help             Show help and exit.
+      --version          Show version, author and build date and exit.
+
+Old-style forms are accepted too:  tail -20 FILE  and  tail +5 FILE .
+
+NUM may have a multiplier suffix:  b = 512,  K = 1024,  kB = 1000,
+M = 1024*1024,  MB = 1000*1000,  G, GB, T, TB, P, PB, E, EB.
+
+Log streaming extensions:
+
+  -g, --grep=REGEX       Only show lines matching REGEX. May be given more
+                         than once; a line is shown if it matches any of
+                         them.
+  -x, --exclude=REGEX    Hide lines matching REGEX. May be given more than
+                         once.
+  -i, --ignore-case      Make --grep, --exclude and --highlight ignore
+                         upper/lower case.
+  -H, --highlight=REGEX  Show text matching REGEX in bright red.
+  -t, --timestamps       Put the local date and time each line was printed
+                         in front of it, e.g. [2026-11-26 14:05:31.207]
+      --color[=WHEN]     auto (default: color only on a console), always,
+                         or never.
+
+With --grep or --exclude, "-n 20" shows the last 20 lines that pass the
+filter, not the last 20 lines of the file.
+
+Regular expressions use ECMAScript syntax:  .  *  +  ?  [abc]  ^  $
+( a|b )  \d  \s  \b  and so on.
+
+Messages while following (printed to standard error):
+
+   tail: NAME: file truncated
+   tail: 'NAME' has become inaccessible: No such file or directory
+   tail: 'NAME' has appeared;  following new file
+   tail: 'NAME' has been replaced;  following new file
+
+tail opens files with full sharing, so it never stops another program from
+writing, renaming or deleting the log it is watching. Press Ctrl+C to stop
+following.
+
+Examples:
+
+   tail SERVER.LOG                    last 10 lines
+   tail -n 100 SERVER.LOG             last 100 lines
+   tail -n +1000 SERVER.LOG           everything from line 1000 on
+   tail -c 2K DEBUG.LOG               last 2048 bytes
+   tail -F C:\LOGS\MAILER.LOG         follow a log through rotations
+   tail -f -n 0 *.LOG                 follow all logs, new lines only
+   tail -F -g "ERROR|FATAL" -H "ERROR|FATAL" -t SERVER.LOG
+                                      watch only errors, time-stamped
+   tail -f -x "DEBUG" APP.LOG         follow, hiding DEBUG lines
+   tail -f --pid=1234 BUILD.LOG       follow until process 1234 ends
+   dir /s | tail -n 5                 end of another command's output
+
+
+6. MORE - PAGE THROUGH TEXT ONE SCREEN AT A TIME
+------------------------------------------------
+
+Usage:   more [options] FILE...
+         command | more
+
+MORE shows one screenful, then waits at the  --More--(NN%)  prompt.
+At the end of the last file it exits. With several files, each starts
+with a banner, and at the end of each file the prompt shows the name of
+the next one.
+
+Commands at the --More-- prompt (k = optional number typed first):
+
+   SPACE          Next screen (or next k lines)
+   z              Next screen; k becomes the new screen size
+   ENTER  j       Next line (or k lines; k becomes the new default)
+   d  Ctrl+D      Scroll half a screen (or k lines; k becomes the default)
+   s              Skip forward k lines (default 1)
+   f              Skip forward k screens (default 1)
+   b  Ctrl+B      Skip back k screens (default 1)
+   /regex         Search forward for the k-th matching line
+   n              Repeat the last search
+   '              Go back to where the last search started
+   =              Show the current line number
+   :n  :p         Next / previous file (k-th)
+   :f             Show the file name and line number
+   !command       Run a command in the Windows command shell
+   v              Edit the file with %VISUAL%, %EDITOR% or Notepad
+   Ctrl+L         Redraw the screen
+   .              Repeat the previous command
+   h  ?           Help
+   q  Q  Ctrl+C   Quit
+
+Options:
+
+   -d, --silent          Friendlier prompts instead of a beep
+   -f, --logical         Count logical lines, not screen rows
+   -l, --no-pause        Don't pause after a form feed (Ctrl+L)
+   -c, --print-over      Paint each screen from the top
+   -p, --clean-print     Clear the screen before each page
+   -s, --squeeze         Squeeze runs of blank lines into one
+   -u, --plain           Show ANSI color codes as ^[ instead of color
+   -n, --lines NUM       Lines per screen (also -NUM)
+   +NUM                  Start at line NUM
+   +/pattern             Start at the first line matching pattern
+   -h, --help            Help
+   -V, --version         Version, author and build date
+
+If the output is not a console (redirected to a file or a pipe), MORE just
+copies its input through, the same as the Unix version.
+
+
+7. LESS - FULL-SCREEN PAGER
+---------------------------
+
+Usage:   less [options] FILE...
+         command | less
+
+LESS uses the whole console window, can move backward as well as forward,
+and returns your screen as it was when you quit. Piped input is shown
+while it is still arriving.
+
+Moving (N = optional number typed first):
+
+   j  e  ENTER  Down  Ctrl+N    Forward one line (or N lines)
+   k  y  Up  Ctrl+P             Backward one line (or N lines)
+   SPACE  f  PgDn  Ctrl+F       Forward one screen (or N lines)
+   b  w  PgUp  Ctrl+B  ESC v    Backward one screen (or N lines)
+   z                            Forward one screen; N sets screen size
+   d  Ctrl+D  /  u  Ctrl+U      Forward / backward half a screen
+   Right / Left arrow           Scroll sideways half a screen (or N cols)
+   g  <  Home                   First line (or line N)
+   G  >  End                    Last line (or line N)
+   p  %                         N percent into the file
+   F                            Follow the file as it grows, like
+                                "tail -f". Any key stops following.
+   r  Ctrl+R  Ctrl+L            Repaint the screen
+   R                            Reload the file
+
+Searching:
+
+   /regex          Search forward (N-th match)
+   ?regex          Search backward
+   n  /  N         Repeat search in the same / opposite direction
+   ESC u           Turn search highlighting off/on
+   &regex          Show only the lines that match ("&" alone shows all)
+
+   Start a search or filter pattern with ! to match the lines that do NOT
+   match, e.g.  &!DEBUG  hides all DEBUG lines. Up/Down arrows at the
+   pattern prompt recall earlier patterns.
+
+Marks and files:
+
+   m<letter>       Mark the current top line
+   '<letter>       Return to a mark
+   ''              Return to the previous position
+   '^  '$          Go to the beginning / end
+   :n  :p  :x      Next / previous / first file
+   :e FILE         Open another file
+   =  Ctrl+G  :f   Show file name, lines, bytes and percent
+
+Other commands:
+
+   -N  -S  -i  -I  -R  -s  -M  -m  -G
+                   Toggle an option while viewing (see below)
+   v               Edit the file with %VISUAL%, %EDITOR% or Notepad
+   !command        Run a command in the Windows command shell
+   V               Show the version
+   h  H  F1        Help screen
+   q  Q  :q  ZZ    Quit
+
+Options:
+
+   -N, --LINE-NUMBERS        Show line numbers
+   -S, --chop-long-lines     Chop long lines instead of wrapping them
+   -i, --ignore-case         Searches ignore case unless the pattern has
+                             capital letters
+   -I, --IGNORE-CASE         Searches always ignore case
+   -R, --RAW-CONTROL-CHARS   Show ANSI color sequences in color (-r too)
+   -F, --quit-if-one-screen  If the text fits on one screen, just print it
+   -X, --no-init             Don't use the alternate screen
+   -M, --LONG-PROMPT         Prompt shows name, lines, bytes and percent
+   -m, --long-prompt         Prompt shows name and percent
+   -s, --squeeze-blank-lines Squeeze runs of blank lines into one
+   -e, --quit-at-eof         Quit the second time the end is reached
+   -E, --QUIT-AT-EOF         Quit the first time the end is reached
+   -G, --HILITE-SEARCH       Don't highlight search matches
+   -x, --tabs=N              Tab stops every N columns (default 8)
+   -z, --window=N            Scrolling window size
+   -p, --pattern=PATTERN     Start at the first match of PATTERN
+   -~, --tilde               Don't show ~ after the end of the file
+       --mouse               Scroll with the mouse wheel (this turns off
+                             the console's mouse text selection while
+                             LESS runs)
+   +COMMAND                  Run a command at startup:  +G  (end),
+                             +F  (follow),  +/error  (search),  +100g
+       --help                Help
+   -V, --version             Version, author and build date
+
+Default options can be placed in the LESS environment variable, e.g.
+
+   set LESS=-R -i -M
+
+If the output is not a console, LESS copies its input through like CAT.
+
+Examples:
+
+   less README.TXT
+   less -N -S WIDE.LOG
+   less +F SERVER.LOG                  open and follow at once
+   less -p "ERROR" SERVER.LOG          open at the first ERROR
+   dir /s | less
+   git log --color | less -R
+
+
+8. TEXT, CHARACTER SETS AND COLORS
+----------------------------------
+
+   - Text is read as UTF-8. UTF-16 files that begin with a byte order mark
+     (as written by many Windows programs) are converted automatically, and
+     a UTF-8 byte order mark is ignored.
+   - Wide characters (Chinese, Japanese, Korean, emoji) take two columns;
+     accents and other combining marks are joined to the character before
+     them.
+   - Control characters are shown as ^X in reverse video. Bytes that are
+     not valid UTF-8 are shown as <XX> in hex.
+   - Lines ending in CR/LF (DOS/Windows) or LF (Unix) both work.
+   - MORE passes ANSI colors through by default; LESS does so with -R.
+   - TAIL outputs file data exactly as stored, byte for byte.
+
+
+9. EXIT CODES
+-------------
+
+   0    Success
+   1    An error occurred (file missing or unreadable, bad option, ...)
+
+
+10. VERSION INFORMATION
+-----------------------
+
+Run any of the programs with --version to see the version, whether it is
+the 32-bit or 64-bit build, the author and the build date and time:
+
+   tail 1.0.0.1 (64-bit) - output the last part of files
+   (C)opyright 2026 by Robert Wolfe & Lone Wolfe Software.
+   Program Written by Robert Wolfe <rwolfe@twc.com>
+   Support BBS - <http://brinkbbs.org>
+   Built 2026-11-26 13:59:37 EST
+
+The same details are stored in each .EXE's Windows version information.
+To see them, right-click the file, choose Properties, then the Details tab.
+
+History:
+
+   1.0.0  11/26/2026   First release.
+
+
+11. SUPPORT
+-----------
+
+Questions, bug reports and suggestions are welcome:
+
+   E-mail:       rwolfe@twc.com
+   Support BBS:  http://brinkbbs.org
+
+===============================================================================
+           (C)opyright 2026 by Robert Wolfe & Lone Wolfe Software.
+===============================================================================

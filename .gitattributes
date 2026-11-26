@@ -1,0 +1,5 @@
+*.DOC -text
+*.DIZ -text
+*.zip binary
+*.ZIP binary
+*.exe binary

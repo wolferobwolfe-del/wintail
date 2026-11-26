@@ -1,0 +1,10 @@
+TAIL, MORE & LESS for Windows v1.0.0
+Lone Wolfe Software - 11/26/2026
+---------------------------------------------
+Native Win32/Win64 console ports of the Unix
+tail, more and less commands. TAIL follows
+logs live (-f/-F) even through rotation, and
+can grep, exclude, highlight and time-stamp
+lines. MORE & LESS: UTF-8 pagers with regex
+search, filters, follow mode & ANSI color.
+32 + 64-bit EXEs, no DLLs. By Robert Wolfe.
