@@ -1,0 +1,5 @@
+#define PROG_INTERNAL "tail"
+#define PROG_FILENAME "tail.exe"
+#define PROG_PRODUCT  "tail for Windows"
+#define PROG_DESC     "tail for Windows - output the last part of files / follow logs"
+#include "version_res.rc"

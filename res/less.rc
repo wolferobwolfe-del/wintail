@@ -1,0 +1,5 @@
+#define PROG_INTERNAL "less"
+#define PROG_FILENAME "less.exe"
+#define PROG_PRODUCT  "less for Windows"
+#define PROG_DESC     "less for Windows - opposite of more (full-screen pager)"
+#include "version_res.rc"

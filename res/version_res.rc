@@ -1,0 +1,44 @@
+/*
+ * version_res.rc - shared VERSIONINFO block.  Each program's .rc file
+ * defines PROG_INTERNAL, PROG_FILENAME, PROG_PRODUCT and PROG_DESC and
+ * then includes this file.
+ *
+ * (C)opyright 2026 by Robert Wolfe & Lone Wolfe Software.
+ */
+#include <winver.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION     LW_VER_MAJOR,LW_VER_MINOR,LW_VER_PATCH,LW_BUILD_NUM
+ PRODUCTVERSION  LW_VER_MAJOR,LW_VER_MINOR,LW_VER_PATCH,LW_BUILD_NUM
+ FILEFLAGSMASK   0x3fL
+ FILEFLAGS       0x0L
+ FILEOS          VOS_NT_WINDOWS32
+ FILETYPE        VFT_APP
+ FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      LW_COMPANY
+            VALUE "FileDescription",  PROG_DESC
+            VALUE "FileVersion",      LW_FILEVER_STR
+            VALUE "InternalName",     PROG_INTERNAL
+            VALUE "LegalCopyright",   LW_COPYRIGHT
+            VALUE "OriginalFilename", PROG_FILENAME
+            VALUE "ProductName",      PROG_PRODUCT
+            VALUE "ProductVersion",   LW_FILEVER_STR
+            VALUE "Comments",         "Program Written by Robert Wolfe <rwolfe@twc.com> - Support BBS - <http://brinkbbs.org>"
+            VALUE "Author",           "Robert Wolfe <rwolfe@twc.com>"
+            VALUE "Support BBS",      "http://brinkbbs.org"
+            VALUE "Build Date",       LW_BUILD_DATE
+            VALUE "Build Time",       LW_BUILD_TIME
+            VALUE "Build Timestamp",  LW_BUILD_STAMP
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

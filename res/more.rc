@@ -1,0 +1,5 @@
+#define PROG_INTERNAL "more"
+#define PROG_FILENAME "more.exe"
+#define PROG_PRODUCT  "more for Windows"
+#define PROG_DESC     "more for Windows - file perusal filter for console viewing"
+#include "version_res.rc"
