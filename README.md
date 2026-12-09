@@ -4,9 +4,6 @@ Native Win32 console ports of the Unix `tail`, `more` and `less` commands,
 written in C++. Each one is a single self-contained `.exe` with no runtime DLLs,
 built in both 32-bit and 64-bit versions.
 
-    (C)opyright 2026 by Robert Wolfe & Lone Wolfe Software.
-    Program Written by Robert Wolfe <rwolfe@twc.com>
-    Support BBS - <http://brinkbbs.org>
 
 Each program reports its version, author and build date and time with
 `--version`. The same details are in the file's Windows version information
